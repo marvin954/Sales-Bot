@@ -1,0 +1,208 @@
+Build a full-stack AI Sales Agent SaaS web app.
+
+App name: AI Sales Agent Command Center
+
+Goal:
+Create a beginner-friendly web app that helps a business find leads, manage outreach, qualify prospects, follow up automatically, and book appointments.
+
+Core use case:
+The first target business is ODD Drivers, a 24/7 courier, medical delivery, cargo delivery, and business logistics company in South Florida.
+
+Main features:
+
+1. Dashboard
+- Show total leads
+- Hot leads
+- follow-ups due
+- appointments booked
+- outreach sent
+- conversion rate
+- recent activity feed
+
+2. Lead Management
+Create a CRM-style leads table with:
+- business name
+- contact name
+- email
+- phone
+- website
+- industry
+- city
+- lead source
+- lead score
+- status: New, Contacted, Interested, Hot Lead, Appointment Booked, Closed, Not Interested
+- notes
+- last contacted date
+- next follow-up date
+
+3. Manual Lead Entry
+Allow user to add, edit, delete, and search leads.
+
+4. CSV Import
+Allow user to upload a CSV of leads and import them into the database.
+
+5. AI Lead Scoring
+Create an AI scoring system that scores leads from 0–100 based on:
+- industry fit
+- location
+- business type
+- urgency
+- likelihood to need delivery/logistics services
+- notes and website description
+
+Best industries for ODD Drivers:
+- pharmacies
+- medical clinics
+- labs
+- hospitals
+- law firms
+- auto parts stores
+- construction companies
+- warehouses
+- florists
+- print shops
+- retail stores
+
+6. AI Outreach Message Generator
+Generate personalized:
+- cold email
+- SMS
+- phone call script
+- follow-up message
+- LinkedIn/DM message
+
+Tone:
+Professional, clear, confident, not spammy.
+
+ODD Drivers positioning:
+- 24/7 courier service
+- same-day delivery
+- medical delivery
+- cargo delivery
+- business logistics
+- South Florida coverage
+- reliable drivers
+- fast business onboarding
+
+7. Outreach Campaigns
+Allow user to create campaigns with:
+- campaign name
+- target industry
+- message type
+- subject line
+- message body
+- follow-up schedule
+- status
+
+8. Follow-Up Automation Planner
+Do not send automatically yet unless API keys are added.
+Create a follow-up queue showing:
+- who needs follow-up
+- recommended message
+- due date
+- priority
+
+9. Appointment Booking Tracker
+Allow user to track booked appointments:
+- lead
+- date/time
+- meeting type
+- notes
+- status
+
+10. AI Objection Handler
+Create a page where user can enter a customer objection and the AI generates a reply.
+
+Common objections:
+- “We already have a delivery provider.”
+- “Your price is too high.”
+- “We only need occasional delivery.”
+- “Send me information.”
+- “We are not interested.”
+- “How fast can you deliver?”
+- “Are your drivers insured?”
+
+11. Settings Page
+Add fields for:
+- company name
+- company phone
+- company email
+- website
+- service area
+- main offer
+- OpenAI API key placeholder
+- Twilio API placeholder
+- Gmail API placeholder
+- Google Calendar placeholder
+
+Important:
+Store API keys securely using environment variables. Do not hard-code secrets.
+
+12. Database
+Use SQLite or PostgreSQL.
+Create tables for:
+- leads
+- campaigns
+- outreach_messages
+- follow_ups
+- appointments
+- settings
+- activity_log
+
+13. Tech Stack
+Use:
+- React frontend
+- Node.js/Express backend
+- SQLite database for Replit simplicity
+- Tailwind CSS
+- OpenAI API integration placeholder
+- Clean modern UI
+
+14. Design Style
+Make it look like a modern SaaS dashboard:
+- sidebar navigation
+- cards
+- clean tables
+- search/filter
+- status badges
+- mobile responsive layout
+
+15. Pages Needed
+- Dashboard
+- Leads
+- Add Lead
+- Campaigns
+- AI Message Generator
+- Follow-Up Queue
+- Appointments
+- Objection Handler
+- Settings
+
+16. Safety/Compliance
+Add a compliance reminder:
+- user must follow email/SMS/calling laws
+- include opt-out language for SMS/email
+- do not spam
+- respect Do Not Call rules
+- manual review before sending messages
+
+17. Seed Data
+Add sample leads for:
+- Miami pharmacy
+- Fort Lauderdale medical clinic
+- Pompano auto parts store
+- Coral Springs law firm
+- Hollywood warehouse
+- Boca Raton florist
+
+18. Deliverables
+Build the full working app.
+Include:
+- database schema
+- backend API routes
+- frontend pages
+- sample data
+- README with setup instructions
+- instructions for adding OpenAI, Twilio, Gmail, and Google Calendar later
+
+Start by creating the project structure, then implement the backend, database, frontend UI, and sample data.

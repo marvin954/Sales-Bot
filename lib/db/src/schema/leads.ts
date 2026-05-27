@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, timestamp, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -8,8 +8,15 @@ export const leads = pgTable("leads", {
   email: text("email").notNull(),
   company: text("company"),
   phone: text("phone"),
+  website: text("website"),
+  industry: text("industry"),
+  city: text("city"),
+  leadSource: text("lead_source"),
+  leadScore: integer("lead_score").default(0),
   status: text("status").notNull().default("new"),
   notes: text("notes"),
+  lastContacted: timestamp("last_contacted", { withTimezone: true }),
+  nextFollowUp: timestamp("next_follow_up", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });

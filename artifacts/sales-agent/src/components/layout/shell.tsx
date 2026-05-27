@@ -5,7 +5,12 @@ import {
   Users, 
   Settings, 
   MessageSquare,
-  Menu
+  Menu,
+  Megaphone,
+  Clock,
+  Calendar,
+  Zap,
+  Shield,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -14,44 +19,84 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [isOpen, setIsOpen] = useState(false);
 
-  const navItems = [
-    { href: "/", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/leads", label: "Leads", icon: Users },
-    { href: "/settings", label: "Settings", icon: Settings },
+  const navGroups = [
+    {
+      label: "Overview",
+      items: [
+        { href: "/", label: "Dashboard", icon: LayoutDashboard },
+        { href: "/leads", label: "Leads", icon: Users },
+      ],
+    },
+    {
+      label: "Outreach",
+      items: [
+        { href: "/campaigns", label: "Campaigns", icon: Megaphone },
+        { href: "/message-generator", label: "AI Messages", icon: MessageSquare },
+        { href: "/follow-ups", label: "Follow-Up Queue", icon: Clock },
+      ],
+    },
+    {
+      label: "Schedule",
+      items: [
+        { href: "/appointments", label: "Appointments", icon: Calendar },
+      ],
+    },
+    {
+      label: "AI Tools",
+      items: [
+        { href: "/objection-handler", label: "Objection Handler", icon: Zap },
+      ],
+    },
+    {
+      label: "System",
+      items: [
+        { href: "/settings", label: "Settings", icon: Settings },
+        { href: "/compliance", label: "Compliance", icon: Shield },
+      ],
+    },
   ];
 
   const SidebarContent = () => (
-    <div className="flex flex-col h-full bg-sidebar text-sidebar-foreground w-64 border-r border-sidebar-border">
-      <div className="h-16 flex items-center px-6 border-b border-sidebar-border">
+    <div className="flex flex-col h-full bg-sidebar text-sidebar-foreground w-64 border-r border-sidebar-border overflow-y-auto">
+      <div className="h-16 flex items-center px-6 border-b border-sidebar-border shrink-0">
         <div className="flex items-center gap-2 font-bold text-lg tracking-tight">
           <div className="size-8 bg-primary rounded flex items-center justify-center text-primary-foreground">
             <MessageSquare size={18} />
           </div>
-          AGENT.IO
+          ODD Drivers AI
         </div>
       </div>
-      <div className="flex-1 py-6 px-3 space-y-1">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
-          return (
-            <Link 
-              key={item.href} 
-              href={item.href}
-              onClick={() => setIsOpen(false)}
-              className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                isActive 
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground" 
-                  : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
-              }`}
-            >
-              <Icon size={18} />
-              {item.label}
-            </Link>
-          );
-        })}
+      <div className="flex-1 py-4 px-3 space-y-4">
+        {navGroups.map((group) => (
+          <div key={group.label}>
+            <div className="px-3 mb-1 text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/40">
+              {group.label}
+            </div>
+            <div className="space-y-0.5">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsOpen(false)}
+                    className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                      isActive
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                        : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+                    }`}
+                  >
+                    <Icon size={16} />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
-      <div className="p-4 border-t border-sidebar-border text-xs text-sidebar-foreground/50 font-mono uppercase tracking-wider">
+      <div className="p-4 border-t border-sidebar-border text-xs text-sidebar-foreground/50 font-mono uppercase tracking-wider shrink-0">
         System Status: ONLINE
       </div>
     </div>
@@ -59,13 +104,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex bg-background">
-      {/* Desktop Sidebar */}
       <div className="hidden md:block">
         <SidebarContent />
       </div>
 
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Mobile header */}
         <div className="md:hidden h-16 border-b border-border flex items-center px-4 bg-card shrink-0">
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
@@ -77,7 +120,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <SidebarContent />
             </SheetContent>
           </Sheet>
-          <div className="font-bold ml-2">AGENT.IO</div>
+          <div className="font-bold ml-2">ODD Drivers AI</div>
         </div>
 
         <main className="flex-1 overflow-auto">
