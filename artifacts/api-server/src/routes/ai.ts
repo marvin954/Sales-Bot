@@ -1,15 +1,35 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, leads } from "@workspace/db";
-import { outreachMessages, activityLog } from "@workspace/db";
+import { outreachMessages, activityLog, settings } from "@workspace/db";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { z } from "zod";
 
 const router: IRouter = Router();
 
-const ODD_CONTEXT = `ODD Drivers is a 24/7 courier, medical delivery, cargo delivery, and business logistics company based in South Florida. They offer same-day delivery, medical delivery, cargo delivery, and business logistics services with reliable, insured drivers and fast business onboarding. Coverage area: Miami-Dade, Broward, and Palm Beach counties.
+async function getCompanySettings(): Promise<Record<string, string>> {
+  const rows = await db.select().from(settings);
+  const map: Record<string, string> = {};
+  for (const r of rows) {
+    if (r.key && r.value) map[r.key] = r.value;
+  }
+  return map;
+}
 
-Best-fit industries: pharmacies, medical clinics, labs, hospitals, law firms, auto parts stores, construction companies, warehouses, florists, print shops, retail stores.`;
+function buildCompanyContext(s: Record<string, string>): string {
+  const name = s.company_name || "Our company";
+  const offer = s.main_offer || "business services";
+  const area = s.service_area || "local area";
+  const industries = s.target_industries || "";
+  const usps = s.unique_selling_points || "";
+  const idealCustomer = s.ideal_customer || "";
+
+  let ctx = `${name} provides: ${offer}. Service area: ${area}.`;
+  if (usps) ctx += `\n\nKey differentiators: ${usps}`;
+  if (industries) ctx += `\n\nBest-fit target industries: ${industries}`;
+  if (idealCustomer) ctx += `\n\nIdeal customer: ${idealCustomer}`;
+  return ctx;
+}
 
 router.post("/ai/lead-score/:leadId", async (req, res): Promise<void> => {
   const id = parseInt(req.params.leadId);
@@ -18,9 +38,14 @@ router.post("/ai/lead-score/:leadId", async (req, res): Promise<void> => {
   const [lead] = await db.select().from(leads).where(eq(leads.id, id));
   if (!lead) { res.status(404).json({ error: "Lead not found" }); return; }
 
-  const prompt = `You are a sales qualification expert for ODD Drivers. Score this lead from 0-100.
+  const s = await getCompanySettings();
+  const companyName = s.company_name || "our company";
+  const companyContext = buildCompanyContext(s);
 
-${ODD_CONTEXT}
+  const prompt = `You are a sales qualification expert. Score this lead from 0-100 based on how likely they are to become a customer of ${companyName}.
+
+Company context:
+${companyContext}
 
 Lead info:
 - Company: ${lead.company || "Unknown"}
@@ -29,7 +54,7 @@ Lead info:
 - Notes: ${lead.notes || "None"}
 - Website: ${lead.website || "None"}
 
-Score factors: industry fit (does this company likely need delivery/logistics?), location (South Florida?), urgency signals in notes, business type fit.
+Score based on: industry fit, location fit, signals of urgency or need, how well they match the ideal customer profile.
 
 Respond with ONLY valid JSON like: {"score": 75, "reason": "One sentence explanation"}`;
 
@@ -68,6 +93,10 @@ router.post("/ai/outreach", async (req, res): Promise<void> => {
 
   const { leadId, messageType, companyName, contactName, industry, notes } = body.data;
 
+  const s = await getCompanySettings();
+  const myCompanyName = s.company_name || "our company";
+  const companyContext = buildCompanyContext(s);
+
   const typeLabels: Record<string, string> = {
     cold_email: "cold email",
     sms: "SMS text message (under 160 characters, conversational)",
@@ -76,9 +105,9 @@ router.post("/ai/outreach", async (req, res): Promise<void> => {
     linkedin_dm: "LinkedIn direct message (brief and professional)",
   };
 
-  const prompt = `You are a top B2B sales copywriter for ODD Drivers. Write a ${typeLabels[messageType]}.
+  const prompt = `You are a top B2B sales copywriter for ${myCompanyName}. Write a ${typeLabels[messageType]}.
 
-${ODD_CONTEXT}
+${companyContext}
 
 Prospect info:
 - Company: ${companyName || "the prospect's company"}
@@ -112,14 +141,18 @@ router.post("/ai/objection", async (req, res): Promise<void> => {
   const body = z.object({ objection: z.string().min(1) }).safeParse(req.body);
   if (!body.success) { res.status(400).json({ error: body.error.message }); return; }
 
-  const prompt = `You are an expert sales coach for ODD Drivers. A prospect said: "${body.data.objection}"
+  const s = await getCompanySettings();
+  const myCompanyName = s.company_name || "our company";
+  const companyContext = buildCompanyContext(s);
 
-${ODD_CONTEXT}
+  const prompt = `You are an expert sales coach for ${myCompanyName}. A prospect said: "${body.data.objection}"
+
+${companyContext}
 
 Write a confident, empathetic, professional response that:
 1. Acknowledges their concern
 2. Reframes it positively
-3. Highlights ODD Drivers' relevant strengths
+3. Highlights ${myCompanyName}'s relevant strengths
 4. Ends with a low-pressure next step
 
 Keep it under 150 words. Write ONLY the response.`;

@@ -223,7 +223,11 @@ async function seed() {
     { key: "company_email", value: "sales@odddrivers.com" },
     { key: "company_website", value: "https://odddrivers.com" },
     { key: "service_area", value: "Miami-Dade, Broward, Palm Beach" },
-    { key: "main_offer", value: "24/7 same-day courier, medical delivery, cargo delivery, and business logistics" },
+    { key: "main_offer", value: "24/7 same-day courier, medical delivery, cargo delivery, and business logistics across South Florida" },
+    { key: "target_industries", value: "Pharmacies, medical clinics, labs, hospitals, law firms, auto parts stores, construction companies, warehouses, florists, print shops, retail stores" },
+    { key: "unique_selling_points", value: "24/7 availability, same-day delivery, HIPAA-aware medical handling, insured drivers, real-time GPS tracking, fast business onboarding, no long-term contracts" },
+    { key: "ideal_customer", value: "Small to mid-size businesses in South Florida that need reliable, time-sensitive delivery and are frustrated with slow or unreliable couriers" },
+    { key: "ai_system_prompt", value: "" },
   ]);
 
   console.log("✅ Seeded:", seedLeads.length, "leads, 3 campaigns, 5 follow-ups, 2 appointments, 8 activity logs, 6 settings");

@@ -11,13 +11,17 @@ import {
   Calendar,
   Zap,
   Shield,
+  Bot,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useCompanySettings, getCompanyName } from "@/hooks/use-company-settings";
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [isOpen, setIsOpen] = useState(false);
+  const { data: settings } = useCompanySettings();
+  const companyName = getCompanyName(settings);
 
   const navGroups = [
     {
@@ -58,15 +62,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full bg-sidebar text-sidebar-foreground w-64 border-r border-sidebar-border overflow-y-auto">
-      <div className="h-16 flex items-center px-6 border-b border-sidebar-border shrink-0">
-        <div className="flex items-center gap-2 font-bold text-lg tracking-tight">
-          <div className="size-8 bg-primary rounded flex items-center justify-center text-primary-foreground">
-            <MessageSquare size={18} />
-          </div>
-          ODD Drivers AI
+      <div className="h-16 flex items-center px-5 border-b border-sidebar-border shrink-0 gap-2.5">
+        <div className="size-8 bg-primary rounded flex items-center justify-center text-primary-foreground shrink-0">
+          <Bot size={17} />
+        </div>
+        <div className="min-w-0">
+          <div className="font-bold text-sm leading-tight truncate">{companyName}</div>
+          <div className="text-xs text-sidebar-foreground/40 leading-tight">AI Sales Agent</div>
         </div>
       </div>
-      <div className="flex-1 py-4 px-3 space-y-4">
+      <div className="flex-1 py-4 px-3 space-y-4 overflow-y-auto">
         {navGroups.map((group) => (
           <div key={group.label}>
             <div className="px-3 mb-1 text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/40">
@@ -96,7 +101,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         ))}
       </div>
-      <div className="p-4 border-t border-sidebar-border text-xs text-sidebar-foreground/50 font-mono uppercase tracking-wider shrink-0">
+      <div className="p-4 border-t border-sidebar-border text-xs text-sidebar-foreground/40 font-mono uppercase tracking-wider shrink-0">
         System Status: ONLINE
       </div>
     </div>
@@ -109,7 +114,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </div>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="md:hidden h-16 border-b border-border flex items-center px-4 bg-card shrink-0">
+        <div className="md:hidden h-16 border-b border-border flex items-center px-4 bg-card shrink-0 gap-3">
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="-ml-2">
@@ -120,7 +125,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <SidebarContent />
             </SheetContent>
           </Sheet>
-          <div className="font-bold ml-2">ODD Drivers AI</div>
+          <div className="font-bold text-sm truncate">{companyName}</div>
         </div>
 
         <main className="flex-1 overflow-auto">

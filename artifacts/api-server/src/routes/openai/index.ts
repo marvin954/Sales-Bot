@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, conversations, messages } from "@workspace/db";
+import { settings } from "@workspace/db";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import {
   GetOpenaiConversationParams,
@@ -13,7 +14,28 @@ import {
 
 const router: IRouter = Router();
 
-const SALES_SYSTEM_PROMPT = `You are an expert B2B sales agent. Your goal is to qualify leads, understand their pain points, and guide them toward a purchase decision. Be consultative, not pushy. Ask thoughtful questions to understand the prospect's situation. Keep responses concise and focused.`;
+async function getSystemPrompt(): Promise<string> {
+  const rows = await db.select().from(settings);
+  const map: Record<string, string> = {};
+  for (const r of rows) { if (r.key && r.value) map[r.key] = r.value; }
+
+  if (map.ai_system_prompt) return map.ai_system_prompt;
+
+  const name = map.company_name || "our company";
+  const offer = map.main_offer || "products and services";
+  const area = map.service_area || "";
+  const usps = map.unique_selling_points || "";
+  const industries = map.target_industries || "";
+
+  let prompt = `You are an expert B2B sales agent representing ${name}. `;
+  prompt += `Your company provides: ${offer}.`;
+  if (area) prompt += ` Service area: ${area}.`;
+  if (usps) prompt += `\n\nKey differentiators: ${usps}`;
+  if (industries) prompt += `\n\nTypical target customers: ${industries}`;
+  prompt += `\n\nYour goal is to qualify leads, understand their pain points, and guide them toward a purchase decision. Be consultative, not pushy. Ask thoughtful questions. Keep responses concise and focused. Always represent ${name} professionally.`;
+
+  return prompt;
+}
 
 router.get("/openai/conversations", async (_req, res): Promise<void> => {
   const convs = await db
@@ -110,21 +132,19 @@ router.post("/openai/conversations/:id/messages", async (req, res): Promise<void
     return;
   }
 
-  // Save user message
   await db.insert(messages).values({
     conversationId: conv.id,
     role: "user",
     content: body.data.content,
   });
 
-  // Fetch conversation history for context
   const history = await db
     .select()
     .from(messages)
     .where(eq(messages.conversationId, conv.id))
     .orderBy(messages.createdAt);
 
-  const systemPrompt = SALES_SYSTEM_PROMPT;
+  const systemPrompt = await getSystemPrompt();
 
   const chatMessages: { role: "system" | "user" | "assistant"; content: string }[] = [
     { role: "system", content: systemPrompt },
@@ -154,7 +174,6 @@ router.post("/openai/conversations/:id/messages", async (req, res): Promise<void
     }
   }
 
-  // Save assistant response
   await db.insert(messages).values({
     conversationId: conv.id,
     role: "assistant",

@@ -1,9 +1,9 @@
 import { useGetStats } from "@workspace/api-client-react";
+import { useCompanySettings, getCompanyName } from "@/hooks/use-company-settings";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "wouter";
 import { ArrowRight, Users, MessageSquare, Target, CheckCircle2, Flame, Clock, Calendar, Send } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 
 const STATUS_COLORS: Record<string, string> = {
@@ -29,6 +29,8 @@ const ACTIVITY_ICONS: Record<string, string> = {
 
 export default function Dashboard() {
   const { data: stats, isLoading } = useGetStats();
+  const { data: settings } = useCompanySettings();
+  const companyName = getCompanyName(settings);
 
   if (isLoading) {
     return (
@@ -49,7 +51,7 @@ export default function Dashboard() {
     <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Command Center</h1>
-        <p className="text-muted-foreground mt-1">Real-time overview of your ODD Drivers sales pipeline.</p>
+        <p className="text-muted-foreground mt-1">Real-time overview of {companyName}'s sales pipeline.</p>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -88,6 +90,9 @@ export default function Dashboard() {
                   <div className="w-6 text-right text-sm font-mono shrink-0">{status.count}</div>
                 </div>
               ))}
+              {!stats?.leadsByStatus.length && (
+                <p className="text-sm text-muted-foreground text-center py-4">No leads yet — <Link href="/leads" className="text-primary hover:underline">add your first lead</Link></p>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -106,7 +111,7 @@ export default function Dashboard() {
                   <div className="p-2.5 rounded-lg border bg-card hover:border-primary transition-colors flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <div className="font-medium text-sm truncate group-hover:text-primary">{lead.name}</div>
-                      <div className="text-xs text-muted-foreground truncate">{lead.company || 'No company'}</div>
+                      <div className="text-xs text-muted-foreground truncate">{(lead as any).company || 'No company'}</div>
                     </div>
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium shrink-0 ${STATUS_COLORS[lead.status] || 'bg-muted text-muted-foreground'}`}>
                       {lead.status.replace(/_/g, ' ')}
@@ -114,13 +119,16 @@ export default function Dashboard() {
                   </div>
                 </Link>
               ))}
+              {stats?.recentLeads.length === 0 && (
+                <p className="text-sm text-muted-foreground text-center py-4">No leads yet</p>
+              )}
             </CardContent>
           </Card>
         </div>
       </div>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader>
           <CardTitle>Recent Activity</CardTitle>
         </CardHeader>
         <CardContent>
